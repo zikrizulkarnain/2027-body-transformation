@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Athletic Transformation 2027</title>
+<meta name="claude:search" content="A dark, lime-accented home fitness dashboard for 2027. Log dumbbell and bodyweight workouts, measurements, food, knee pain and performance tests, and see progress charts and goals.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#121417;--card:#1c1f24;--line:#30353c;--tx:#fff;--mu:#a4abb4;--li:#c6ff1a;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 Barlow,system-ui,sans-serif}
+h1,h2,h3,.big{font-family:'Barlow Condensed',Impact,sans-serif;margin:0 0 8px;line-height:1.05}h1{font-size:28px}h2{font-size:32px}h3{font-size:21px}
+header,main{max-width:1000px;margin:auto;padding:12px 16px}
+nav{position:sticky;top:env(safe-area-inset-top,0);background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:8px 16px;border-bottom:1px solid var(--line);z-index:2}
+nav a{white-space:nowrap;color:var(--mu);text-decoration:none;padding:7px 12px;border-radius:20px}nav a.on{background:var(--li);color:#121417;font-weight:600}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.stats{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}.grid .c{margin:0}.grid{margin-bottom:10px}
+.big{font-size:36px;color:var(--li)}small,.mu{color:var(--mu)}
+input,select,textarea{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit}
+button{background:var(--li);color:#121417;border:0;border-radius:8px;padding:9px 14px;font:600 15px Barlow,sans-serif;cursor:pointer;margin:3px 3px 3px 0}
+button.g{background:var(--line);color:var(--tx)}a{color:var(--li)}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.bar{height:9px;background:var(--line);border-radius:9px;overflow:hidden;margin:5px 0}.bar i{display:block;height:100%;background:var(--li);transition:width .4s}
+.set{display:grid;grid-template-columns:30px 1fr 1fr 40px;gap:6px;margin:5px 0;align-items:center}.set input[type=checkbox]{width:24px;height:24px;accent-color:var(--li)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.pick{display:block;width:100%;text-align:left}.pick[hidden]{display:none}svg{width:100%;height:auto}summary{cursor:pointer;font-weight:600}
+#toast{position:fixed;bottom:0;left:0;right:0;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--li);color:#121417;text-align:center;font-weight:600;display:none;z-index:9}
+</style></head><body>
+<header><h1>Athletic Transformation 2027</h1><small>Build strength. Move better. Become athletic.</small></header>
+<nav id="nav"></nav><main id="app"></main><div id="toast" role="status"></div>
+<script>
+// name|categories|primary|secondary|equipment|level|steps|mistake|easier|harder|knee
+const EX=`Dumbbell thruster|Squat,Push|Quads, glutes, shoulders|Triceps, core|Dumbbells|Intermediate|Hold weights at shoulders. Squat to a comfortable depth. Stand, then press overhead.|Arching the lower back|Sit to a chair, stand, then press|Slower lowering|Use a high chair, or press standing without squatting
+Sit to stand|Squat,Bodyweight,Knee|Quads, glutes|Core|Chair|Beginner|Sit tall on a stable chair. Lean forward slightly. Stand, then lower slowly.|Dropping into the seat|Higher seat|Hold a dumbbell|Raise the seat if it hurts
+Romanian deadlift|Hinge|Hamstrings, glutes|Back, grip|Dumbbells|Beginner|Soften knees. Push hips back with a flat back. Squeeze glutes to stand.|Rounding the back|No weight, touch hips to a wall|3-second lowering|Usually gentle on the knee
+Dumbbell hip hinge|Hinge|Glutes, hamstrings|Back, core|One dumbbell|Beginner|Hold one weight at the chest. Push hips back. Drive hips forward to stand.|Turning it into a squat|Bodyweight|Pause at the bottom|Keep shins near vertical
+Single-arm row|Pull,Unilateral|Lats, upper back|Biceps, core|Dumbbell, chair|Beginner|Support one hand on a chair. Pull the elbow to the hip. Lower slowly.|Twisting the trunk|Lighter weight|2-second pause|Stand in a split or wide stance
+Incline push-up|Push,Bodyweight|Chest, triceps|Shoulders, core|Stable counter or wall|Beginner|Hands on the support. Keep a straight line. Lower chest, press away.|Sagging hips|Wall push-up|Lower incline, then floor|No knee load
+Floor press|Push|Chest, triceps|Shoulders|Dumbbells, mat|Beginner|Lie with knees bent. Press weights up. Lower until upper arms touch the floor.|Flaring elbows|One arm at a time, light|3-second lowering|Comfortable position for knees
+Clean to press|Push,Hinge|Glutes, shoulders|Back, triceps, core|Light dumbbells|Intermediate|Hinge. Drive hips and bring weights to shoulders. Stand firm, then press.|Curling the weights|Deadlift, then press|Add weight gradually|Keep the catch shallow
+Farmer's carry|Carry|Grip, core|Upper back, legs|Two dumbbells|Beginner|Stand tall with weights by sides. Walk with short, controlled steps.|Shrugging or leaning|Lighter or shorter|Heavier or longer|Stop if walking hurts
+Suitcase carry|Carry,Core,Unilateral|Obliques, grip|Hips|One dumbbell|Beginner|Hold one weight. Stay upright as you walk. Swap sides.|Leaning to the weight|Lighter weight|Slow marching|Stop if walking hurts
+Dead bug|Core|Deep abs|Hip flexors|Mat|Beginner|Lie on back, arms up. Extend opposite arm and leg. Return and swap.|Lower back lifting|Move arms only|Hold a light dumbbell|Keep range comfortable
+Bird dog|Core|Back, glutes|Shoulders|Mat|Beginner|On hands and knees, reach opposite arm and leg. Hold, return.|Rotating hips|Legs only|3-second hold|Pad the knee, or skip kneeling
+Side plank|Core|Obliques|Hips, shoulders|Mat|Intermediate|Elbow under shoulder. Lift hips into a straight line.|Hips sagging|Bend knees|Lift top leg|Bent-knee version may press the knee
+Front plank|Core,Bodyweight|Abs|Shoulders, glutes|Mat|Beginner|Elbows under shoulders. Brace and breathe.|Holding breath|Hands on a counter|Longer hold|Keep toes down, knees off floor
+Supported split squat|Squat,Unilateral|Quads, glutes|Hips, core|Chair|Intermediate|Split stance, hold chair. Lower only a short way. Push up.|Knee collapsing inward|Glute bridge or sit to stand|Hold a dumbbell|Skip if pain rises above 2/10
+Supported low step-up|Unilateral,Knee|Quads, glutes|Calves|Bottom stair, support|Intermediate|Whole foot on step. Step up with control. Lower slowly.|Pushing off the back foot|Lower step|Light dumbbell|Replace with glute bridge if painful
+Glute bridge|Hinge,Knee,Bodyweight|Glutes|Hamstrings|Mat|Beginner|Knees bent, feet flat. Lift hips. Lower slowly.|Over-arching|Smaller lift|Dumbbell on hips|Move feet to find comfort
+Dumbbell glute bridge|Hinge|Glutes|Hamstrings|Dumbbell, mat|Beginner|Rest weight on hips. Drive through heels. Pause at top.|Over-arching|No weight|Single leg|Move feet to find comfort
+Side-lying hip abduction|Knee,Unilateral|Outer hip|Core|Mat|Beginner|Lie on side. Raise top leg slightly back. Lower slowly.|Rolling backwards|Smaller range|2-second hold|Very low knee load
+Straight-leg raise|Knee|Quads|Hip flexors|Mat|Beginner|One knee bent. Tighten the other thigh and lift it straight.|Bent working knee|Just tighten the thigh|Pause at top|Stop if kneecap pain rises
+Standing calf raise|Knee,Bodyweight|Calves|Feet|Chair support|Beginner|Rise onto toes. Pause. Lower slowly.|Bouncing|Both hands on support|One leg|Keep knees soft
+Single-leg balance|Knee,Unilateral|Hips, ankles|Core|Chair|Beginner|Stand on one leg near support. Keep knee soft and level.|Knee caving in|Toe lightly touching|Less hand support|Shorten holds if sore
+Brisk walking|Cardio|Legs, heart|Core|Shoes|Beginner|Warm up 5 minutes. Walk briskly, able to talk. Cool down.|Starting too fast|Shorter, flat route|Longer duration|Flat ground, stop if limping
+Marching in place|Cardio,Bodyweight|Heart, hip flexors|Calves|None|Beginner|Stand tall. March with arm swing.|Stamping|Lower knees|Faster pace|Low knee lift
+Lateral step-touch|Cardio,Bodyweight|Hips, heart|Calves|Floor space|Beginner|Step to side, bring other foot in. Alternate smoothly.|Crossing feet or hopping|Smaller steps|Add arm reaches|No jumping or sharp turns
+Standing hip mobility|Mobility|Hips|Core|Chair|Beginner|Hold support. Slow hip circles and leg swings.|Forcing range|Smaller circles|Less support|Keep movement pain-free
+Hamstring stretch|Mobility|Hamstrings|Calves|Chair or mat|Beginner|Heel forward, hinge until a mild stretch.|Bouncing|Sit on a chair|Deeper hinge|Do not lock the knee
+Calf stretch|Mobility|Calves|Ankles|Wall|Beginner|Back heel down, lean into wall.|Back foot turned out|Shorter stance|Bent-knee version|Should not hurt the knee
+Goblet box squat|Squat|Quads, glutes|Core|Dumbbell, chair|Beginner|Hold a weight at the chest. Sit back to touch the chair. Stand.|Dropping onto the chair|No weight|3-second lowering|Raise the seat if sore
+Dumbbell sumo squat|Squat|Glutes, inner thigh|Quads|One dumbbell|Beginner|Wide stance. Hold weight low. Squat to a comfortable depth.|Knees falling in|Shallow range|Pause at the bottom|Skip deep range
+Wall sit, shallow|Squat,Knee|Quads|Glutes|Wall|Beginner|Back on wall. Slide down a little. Hold and breathe.|Sliding too low|Higher position|Longer hold|Stop if pain rises
+Dumbbell sumo deadlift|Hinge|Glutes, inner thigh|Back, grip|One dumbbell|Beginner|Wide stance. Hinge to the weight. Stand tall.|Rounding the back|Raise the weight on books|Heavier weight|Shins stay upright
+Supported single-leg RDL|Hinge,Unilateral|Hamstrings, glutes|Core|Dumbbell, chair|Intermediate|Hold the chair. Hinge on one leg. Return slowly.|Opening the hips|Toe on floor behind|Heavier weight|Soft standing knee
+Bodyweight good morning|Hinge,Bodyweight|Hamstrings|Back|None|Beginner|Hands on chest. Push hips back. Stand.|Rounding the back|Small range|Slow tempo|Gentle on knees
+Single-leg glute bridge|Hinge,Unilateral|Glutes|Hamstrings|Mat|Intermediate|One foot down. Lift hips level. Lower.|Hips tilting|Two legs|Hold weight on hip|Move the foot for comfort
+Slow dumbbell swing-pull|Hinge|Glutes|Back, shoulders|Light dumbbell|Intermediate|Hinge with weight. Drive hips and let arms rise to chest. Control down.|Lifting with arms|Deadlift only|Faster hips|Little knee bend
+Dumbbell shoulder press|Push|Shoulders|Triceps, core|Dumbbells|Beginner|Stand tall. Press overhead. Lower slowly.|Arching the back|Seated on chair|One arm at a time|No knee load
+Floor push-up|Push,Bodyweight|Chest, triceps|Core|Mat|Intermediate|Straight body. Lower chest. Press up.|Sagging hips|Incline push-up|3-second lowering|Keep on toes
+Close-grip floor press|Push|Triceps, chest|Shoulders|Dumbbells|Beginner|Palms facing. Lower elbows near ribs. Press.|Flaring elbows|Lighter weights|Pause on floor|No knee load
+Push-up plus|Push,Core|Serratus, chest|Core|Wall or counter|Beginner|Arms straight. Push shoulder blades apart. Relax them together.|Bending elbows|Use wall|Use floor|No knee load
+Bent-over two-arm row|Pull|Upper back, lats|Biceps, core|Dumbbells|Beginner|Hinge. Pull elbows to hips. Lower slowly.|Jerking the weights|Chest on chair back|2-second pause|Soft knees
+Bent-over reverse fly|Pull|Rear shoulders|Upper back|Light dumbbells|Beginner|Hinge. Raise arms out to the sides. Lower.|Using momentum|No weight|Slow tempo|Soft knees
+Dumbbell pullover|Pull|Lats, chest|Core|One dumbbell, mat|Beginner|Lie down. Reach weight back with soft elbows. Return.|Ribs flaring|Lighter weight|Legs raised|Comfortable position
+Dumbbell upright hold and curl to press|Pull,Push|Biceps, shoulders|Core|Dumbbells|Beginner|Curl the weights. Turn palms out. Press and reverse.|Swinging|Curl only|Slower tempo|No knee load
+Front rack carry|Carry,Core|Core, upper back|Legs|Two dumbbells|Intermediate|Hold weights at shoulders. Walk tall.|Leaning back|One weight|Longer walk|Stop if walking hurts
+Overhead carry, one arm|Carry,Unilateral|Shoulders, core|Grip|Light dumbbell|Intermediate|Press up. Walk slowly with arm straight. Swap.|Arching the back|Hold at shoulder|Heavier weight|Clear floor space
+Plank shoulder tap|Core,Bodyweight|Abs|Shoulders|Mat or counter|Intermediate|Wide feet. Tap opposite shoulder. Keep hips still.|Rocking hips|Hands on counter|Slower taps|Stay on toes
+Bear hold|Core,Bodyweight|Abs, shoulders|Quads|Mat|Intermediate|Hands and knees. Lift knees slightly. Hold.|Hips too high|Shorter hold|Shoulder taps|Skip if bent knees hurt
+Dumbbell woodchop|Core|Obliques|Shoulders, hips|One dumbbell|Beginner|Move weight from hip to opposite shoulder. Pivot feet.|Twisting the knees|No weight|Slower return|Pivot the back foot
+Dumbbell halo|Core|Shoulders, core|Upper back|Light dumbbell|Beginner|Circle weight around head. Keep ribs down. Reverse.|Arching|Smaller circle|Slower circle|Standing is fine
+Half get-up|Core,Unilateral|Core, shoulder|Hips|Light dumbbell, mat|Intermediate|Lie with weight up. Roll to elbow, then hand. Reverse.|Losing the straight arm|No weight|Heavier weight|No kneeling needed
+Heel taps|Core|Abs|Hip flexors|Mat|Beginner|Lie with knees up. Tap one heel down. Alternate.|Back lifting|Smaller range|Legs farther out|Keep range comfortable
+Renegade row|Pull,Core|Back, abs|Arms|Hex dumbbells|Intermediate|Plank on weights. Row one side. Alternate.|Hips rotating|Row with hand on chair|Feet closer|Use only stable dumbbells
+Clamshell|Knee|Outer hip|Glutes|Mat|Beginner|Side-lying, knees bent. Open top knee. Close.|Rolling back|Smaller range|Longer hold|Very low load
+Tibialis raise|Knee,Bodyweight|Shins|Ankles|Wall|Beginner|Lean back on wall. Lift toes. Lower.|Rushing|Feet nearer wall|Feet farther out|No knee bend
+Seated knee extension hold|Knee|Quads|None|Chair|Beginner|Sit tall. Straighten knee. Hold briefly.|Kicking up|Partial range|Longer hold|Stay in pain-free range
+Cat-cow|Mobility|Spine|Core|Mat|Beginner|Round the back. Then arch gently.|Forcing range|Standing version|Slower breaths|Pad the knees
+Arm circles|Mobility|Shoulders|Upper back|None|Beginner|Small circles. Grow larger. Reverse.|Shrugging|Smaller circles|Light pace|No knee load
+Inchworm|Mobility,Bodyweight|Hamstrings, core|Shoulders|Mat|Intermediate|Hinge to floor. Walk hands out. Walk back.|Locking knees|Use a chair seat|Add a push-up|Bend knees as needed
+Standing hip flexor stretch|Mobility|Hip flexors|Quads|Chair|Beginner|Split stance. Tuck hips under. Hold.|Arching the back|Shorter stance|Raise same-side arm|No kneeling
+Child's pose|Mobility|Back, hips|Shoulders|Mat|Beginner|Sit hips back. Reach forward. Breathe.|Forcing hips down|Cushion under hips|Reach to sides|Skip if knee bend hurts
+Step jacks|Cardio,Bodyweight|Heart, shoulders|Hips|None|Beginner|Step one foot out with arms up. Alternate.|Hopping|Arms lower|Faster pace|No jumping
+Shadow boxing|Cardio,Bodyweight|Heart, shoulders|Core|None|Beginner|Soft stance. Punch lightly and keep moving.|Locking elbows|Slower punches|Longer rounds|Pivot feet
+Slow grapevine|Cardio|Hips, coordination|Calves|Floor space|Beginner|Step side, cross behind, step side. Reverse.|Rushing crosses|Step-touch|Add arms|Walk it, no hops
+Ball-free toe taps|Cardio,Athletic|Coordination|Calves|Bottom step or marker|Beginner|Tap alternate toes lightly at a controlled pace.|Leaning forward|Lower target|Longer sets|Hold support if needed
+Step-back and reach|Athletic,Bodyweight|Hips, balance|Core|None|Beginner|Step back shallow. Reach forward. Return.|Deep lunging|Hold a chair|Add a light weight|Keep it shallow
+Skater step (no hop)|Athletic,Unilateral|Glutes|Balance|Floor space|Intermediate|Step diagonally back. Balance. Switch.|Knee caving in|Smaller step|Longer balance|Stay pain-free
+Low pogo hops|Athletic|Calves|Ankles|Floor space|Later phase|Small quick hops. Land softly.|Stiff landing|Calf raises|Longer set|Only when symptom-free
+Squat jump|Athletic|Quads, glutes|Calves|None|Later phase|Shallow squat. Jump. Land softly.|Knees caving|Squat to calf raise|Pause landing|Only when symptom-free
+Walk-jog intervals|Athletic,Cardio|Heart, legs|Core|Outdoor space|Later phase|Walk 2 minutes. Jog 30 seconds. Repeat.|Starting too fast|Brisk walk|Longer jogs|Only when symptom-free
+Offset dumbbell squat|Squat,Core|Quads, glutes|Obliques|One dumbbell, chair|Intermediate|Hold weight at one shoulder. Sit to the chair. Stand without leaning.|Twisting|Goblet box squat|Pause above chair|Keep the chair high
+Supported reverse lunge|Squat,Unilateral|Quads, glutes|Core|Chair|Intermediate|Hold the chair. Step back a short way. Return.|Dropping fast|Step-back and reach|Add one dumbbell|Skip if pain rises
+B-stance RDL|Hinge,Unilateral|Hamstrings, glutes|Core|Dumbbells|Intermediate|One foot slightly back on toes. Hinge over the front leg. Stand.|Sharing weight evenly|Two-leg RDL|Slow lowering|Soft front knee
+Hamstring walkout|Hinge,Athletic|Hamstrings|Glutes|Mat|Intermediate|Lift hips. Walk heels out a little. Walk back.|Hips sagging|Glute bridge|Walk farther|Stop if behind-knee pain
+Dumbbell push press|Push|Shoulders, legs|Core|Dumbbells|Intermediate|Small knee dip. Drive up and press. Lower.|Deep dip|Shoulder press|Slow lowering|Shallow dip only
+Seated floor press overhead|Push,Core|Shoulders|Abs, triceps|Light dumbbells, mat|Intermediate|Sit tall, legs straight. Press overhead. Lower.|Leaning back|Sit against wall|One arm|Bend knees slightly if needed
+Squeeze press|Push|Chest|Triceps|Dumbbells, mat|Beginner|Press weights together. Push up. Lower.|Losing the squeeze|Lighter weights|3-second lowering|No knee load
+T push-up|Push,Core|Chest, obliques|Shoulders|Mat|Intermediate|Push up. Rotate to one arm raised. Return.|Hips dropping|Incline version|Add a pause|Stay on sides of feet
+Gorilla row|Pull,Hinge|Lats, back|Hips|Two dumbbells|Intermediate|Wide stance, hinge. Row one side while pushing the other down.|Rotating|Two-arm row|Pause at top|Soft knees
+Prone Y-T-W raise|Pull|Upper back|Shoulders|Mat|Beginner|Lie face down. Lift arms into Y, T, then W.|Craning neck|One letter|Light weights|No knee load
+Single-arm dumbbell snatch|Hinge,Push,Athletic|Glutes, shoulders|Back, core|Light dumbbell|Intermediate|Hinge. Drive hips and guide weight overhead. Lower with control.|Swinging with the arm|High pull only|Faster drive|Shallow hinge
+Reverse crunch|Core|Lower abs|Hip flexors|Mat|Beginner|Knees bent. Curl hips up gently. Lower.|Swinging legs|Smaller curl|Slow lowering|Keep knees comfortable
+Dumbbell Russian twist|Core|Obliques|Abs|Light dumbbell, mat|Beginner|Sit, lean back, heels down. Turn side to side.|Rounding hard|No weight|Slower turns|Heels stay down
+Superman hold|Core,Bodyweight|Lower back|Glutes|Mat|Beginner|Face down. Lift arms and legs slightly. Hold.|Lifting too high|Arms only|Longer hold|No knee load
+Copenhagen plank, short|Core,Athletic,Knee|Inner thigh|Obliques|Chair, mat|Intermediate|Side plank with top knee on chair. Lift hips. Hold.|Hips sagging|Lift lightly, shorter hold|Longer hold|Skip if the knee hurts
+Balance reach|Athletic,Unilateral,Knee|Hips, ankles|Core|Chair nearby|Beginner|Stand on one leg. Reach other foot forward, side, back.|Knee caving|Hold support|Reach farther|Small knee bend
+Bent-knee calf raise|Knee,Athletic|Soleus|Feet|Chair support|Beginner|Knees slightly bent. Rise. Lower slowly.|Straightening knees|Both hands on chair|Hold dumbbells|Stay in pain-free bend
+Supported lateral lunge|Athletic,Squat|Glutes, inner thigh|Quads|Chair|Later phase|Hold chair. Step wide. Sit into one hip.|Knee past toes inward|Side step|Add a weight|When symptom-free
+90/90 hip switch|Mobility|Hips|Core|Mat|Beginner|Sit with knees bent. Rotate both to one side. Switch.|Forcing|Hands behind|No hands|Stop if knee twists painfully
+Open book|Mobility|Upper back|Chest|Mat|Beginner|Lie on side. Open top arm. Follow with eyes.|Moving hips|Smaller range|Pause and breathe|No knee load
+Figure-four stretch|Mobility|Glutes|Hips|Mat or chair|Beginner|Ankle over thigh. Draw in gently.|Pushing the knee|Seated version|Longer hold|Ease off if knee pulls
+Thread the needle|Mobility|Upper back|Shoulders|Mat|Beginner|Slide one arm under the other. Return and open.|Rushing|Wall version|Add reach|Pad the knees
+Adductor rock-back|Mobility|Inner thigh|Hips|Mat|Beginner|One leg out to side. Rock hips back.|Rounding back|Smaller range|Pause|Pad the knee or skip
+Breathing with legs up|Mobility|Recovery|Core|Chair, mat|Beginner|Calves on chair. Breathe slowly out.|Rushed breathing|Feet on floor|Longer breaths|Very gentle`.split('\n').map(l=>{const a=l.split('|');return{n:a[0],cat:a[1],d:a.slice(2)}});
+const P={Monday:['Full body strength A',"Cat-cow:1:8 reps;Arm circles:1:30 s;Dumbbell thruster:3:8 reps;Romanian deadlift:3:10 reps;Single-arm row:3:10 each side;Incline push-up:3:10 reps;Farmer's carry:3:30 s;Dead bug:3:10 each side;Goblet box squat:2:10 reps;Dumbbell shoulder press:2:10 reps;Plank shoulder tap:2:8 each side"],
+Tuesday:['Low-impact cardio + knee stability',"Brisk walking:1:20–30 min;Glute bridge:3:12 reps;Side-lying hip abduction:2:12 each side;Straight-leg raise:2:12 reps;Standing calf raise:3:15 reps;Single-leg balance:2:20 s each side;Clamshell:2:12 each side;Wall sit, shallow:2:20 s;Tibialis raise:2:15 reps;Standing hip flexor stretch:1:30 s each side"],
+Wednesday:['Lower body + core',"Romanian deadlift:3:10 reps;Supported split squat:2:8 each side;Dumbbell glute bridge:3:12 reps;Suitcase carry:3:30 s each side;Bird dog:3:10 each side;Standing calf raise:3:15 reps;Dumbbell sumo deadlift:2:10 reps;Supported single-leg RDL:2:8 each side;Dumbbell woodchop:2:10 each side;Front rack carry:2:30 s"],
+Thursday:['Recovery / rest',''],
+Friday:['Full body strength B',"Inchworm:1:5 reps;Bodyweight good morning:1:10 reps;Clean to press:3:6 light reps;Floor press:3:10 reps;Single-arm row:3:10 each side;Dumbbell hip hinge:3:10 reps;Supported low step-up:2:8 each side;Side plank:2:30 s each side;Half get-up:2:4 each side;Bent-over reverse fly:2:12 reps;Bear hold:2:20 s"],
+Saturday:['Cardio + athletic movement',"Brisk walking:1:25–35 min;Marching in place:3:1 min;Lateral step-touch:3:1 min;Step jacks:3:1 min;Shadow boxing:3:1 min;Ball-free toe taps:3:30 s;Skater step (no hop):2:8 each side;Standing hip mobility:1:5 min;Hamstring stretch:1:30 s each side;Calf stretch:1:30 s each side"],
+Sunday:['Complete rest',''],
+Express:['20-minute full body',"Goblet box squat:3:10 reps;Incline push-up:3:8 reps;Single-arm row:3:10 each side;Romanian deadlift:3:10 reps;Dead bug:2:10 each side"],
+'Knee-friendly':['Gentle strength',"Glute bridge:3:12 reps;Floor press:3:10 reps;Bent-over two-arm row:3:10 reps;Straight-leg raise:2:12 reps;Side-lying hip abduction:2:12 each side;Heel taps:2:10 each side"],
+Complex:['Dumbbell complex, light weights',"Romanian deadlift:3:6 reps;Bent-over two-arm row:3:6 reps;Clean to press:3:6 reps;Dumbbell push press:3:6 reps;Goblet box squat:3:6 reps"],
+'Soccer prep':['Low-impact football base',"Copenhagen plank, short:2:10 s each side;Hamstring walkout:2:6 reps;Balance reach:2:5 each side;Bent-knee calf raise:2:15 reps;Skater step (no hop):2:8 each side;B-stance RDL:2:8 each side"],
+Core:['15-minute core',"Dead bug:2:10 each side;Side plank:2:20 s each side;Bird dog:2:10 each side;Reverse crunch:2:10 reps;Suitcase carry:2:30 s each side"],
+Recovery:['Thursday or Sunday flow',"Cat-cow:1:8 reps;Open book:1:6 each side;90/90 hip switch:1:8 reps;Figure-four stretch:1:30 s each side;Child's pose:1:1 min;Breathing with legs up:1:2 min"]};
+const DAYS=Object.keys(P).slice(0,7),PH={Foundation:'Jan–Mar: movement quality, basic strength, core, knee tolerance, consistency.','Strength & conditioning':'Apr–Jun: heavier dumbbells, single-leg strength, aerobic endurance.','Athletic development':'Jul–Sep: dynamic movement, coordination, drills only if ready.','Athletic performance':'Oct–Dec: sport conditioning, gradual running and football prep if the knee permits, reassessment.'};
+const G=(n,s,t,c='')=>({name:n,start:s,target:t,current:c});
+const DEF={profile:{gender:'Male',age:27,height:164,start:83,background:'Former soccer player',location:'Home',time:'Evening',days:5,equipment:'Dumbbells and bodyweight',objective:'Lean, muscular, athletic physique',longterm:'Rebuild soccer fitness',knee:'Mild front-of-knee discomfort, about 2/10',phase:'Foundation'},
+targets:{bmr:1690,tdee:'2400–2650',calories:2150,protein:140,carbs:225,fat:65,fibre:'25–35 g',water:2500},
+body:[],food:[],knee:[],tests:[],log:[],custom:[],water:{},active:null,
+goals:[G('First milestone (kg)',83,80),G('Second milestone (kg)',83,75),G('December aspiration 73–77 kg',83,77),G('Consecutive push-ups',0,20),G('Plank (seconds, 60–90)',0,60),G('Comfortable walk (min, 45–60)',0,45),...['Muscle definition','Lean muscle','Cardio endurance','Core stability','Lower-body strength','Knee function','Soccer readiness'].map(n=>G(n+' (self-rated %)',0,100,0))]};
+let S=structuredClone(DEF);const KEY='at2027';
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',2500)};
+const save=m=>{try{localStorage.setItem(KEY,JSON.stringify(S));if(m)toast(m)}catch(e){toast('Could not save on this device. Export a backup.')}};
+const iso=(d=new Date())=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const sorted=k=>[...S[k]].sort((a,b)=>a.date.localeCompare(b.date));
+const series=k=>sorted('body').filter(r=>r[k]!=='').map(r=>[r.date,+r[k]]);
+const weight=()=>series('weight').at(-1)?.[1]??+S.profile.start;
+const monday=d=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()-(x.getDay()+6)%7);return iso(x)};
+const card=(h,b)=>`<div class="c">${h?`<h3>${h}</h3>`:''}${b}</div>`,stat=(l,v)=>`<div class="c"><small>${l}</small><div class="big">${v}</div></div>`;
+const bar=(l,p,t='')=>`<div>${l} <small>${t}</small><div class="bar"><i style="width:${Math.max(0,Math.min(100,p||0))}%"></i></div></div>`;
+function chart(title,pts,isBar){if(!pts.length)return card(title,'<p class="mu">No records yet. Your chart appears after you save one.</p>');
+pts=pts.slice(-16);const v=pts.map(p=>p[1]),lo=isBar?0:Math.min(...v)-1,hi=Math.max(...v)+1,x=i=>pts.length>1?20+i*280/(pts.length-1):160,y=n=>120-(n-lo)/(hi-lo)*100;
+return card(title,`<svg viewBox="0 0 320 145" role="img" aria-label="${title}">${pts.map((p,i)=>(isBar?`<rect x="${x(i)-7}" y="${y(p[1])}" width="14" height="${120-y(p[1])}" fill="#c6ff1a"/>`:`<circle cx="${x(i)}" cy="${y(p[1])}" r="4" fill="#c6ff1a"/>`)+(pts.length<7||i==pts.length-1?`<text x="${x(i)}" y="${y(p[1])-7}" fill="currentColor" font-size="10" text-anchor="middle">${p[1]}</text>`:'')).join('')}${isBar?'':`<polyline fill="none" stroke="#c6ff1a" stroke-width="2" points="${pts.map((p,i)=>x(i)+','+y(p[1]))}"/>`}<text x="5" y="140" fill="#a4abb4" font-size="10">${esc(pts[0][0])}</text><text x="315" y="140" fill="#a4abb4" font-size="10" text-anchor="end">${esc(pts.at(-1)[0])}</text></svg>`)}
+const group=(key,val)=>Object.entries(S.log.reduce((o,w)=>{const k=key(w.date);o[k]=(o[k]||0)+val(w);return o},{})).sort();
+const F={body:['date','weight','waist','bodyfat','chest','arm','thigh','hip'],food:['date','meal','name','calories','protein','carbs','fat'],knee:['date','score','location','exercise','during','after','morning','notes'],tests:['date','pushups','plank','walk']};
+const LB={weight:'Weight kg',waist:'Waist cm',bodyfat:'Body fat % (optional)',chest:'Chest cm',arm:'Arm cm',thigh:'Thigh cm',hip:'Hip cm',score:'Pain 0–10',during:'During 0–10',after:'After 0–10',morning:'Next morning 0–10',pushups:'Push-ups in a row',plank:'Plank seconds',walk:'Comfortable walk min',calories:'kcal',protein:'Protein g',carbs:'Carbs g',fat:'Fat g'};
+const label=k=>LB[k]||k[0].toUpperCase()+k.slice(1);let edit=null,day=iso(),filter='All';
+function crud(key){const r=edit?.k==key?S[key][edit.i]:{date:iso()};
+const input=f=>f=='meal'?`<select name="meal">${['Breakfast','Lunch','Dinner','Snacks'].map(m=>`<option ${r.meal==m?'selected':''}>${m}</option>`).join('')}</select>`:`<input name="${f}" value="${esc(r[f])}" ${f=='date'?'type="date" required':['name','location','exercise','notes'].includes(f)?(f=='name'?'required':''):`type="number" step="0.1" min="0" max="${['score','during','after','morning'].includes(f)?10:f=='bodyfat'?70:9999}" ${['score','calories'].includes(f)?'required':''}`}>`;
+return card(edit?.k==key?'Edit record':'Add record',`<form data-k="${key}"><div class="f">${F[key].map(f=>`<label><small>${label(f)}</small>${input(f)}</label>`).join('')}</div><button>Save record</button></form>`)+card('Records',S[key].length?`<div class="scroll"><table><tr>${F[key].map(f=>`<th>${label(f)}</th>`).join('')}<th></th></tr>${S[key].map((x,i)=>[x,i]).sort((a,b)=>b[0].date.localeCompare(a[0].date)).map(([x,i])=>`<tr>${F[key].map(f=>`<td>${esc(x[f])}</td>`).join('')}<td><button class="g" data-a="edit" data-v="${key}:${i}">Edit</button><button class="g" data-a="del" data-v="${key}:${i}">Delete</button></td></tr>`).join('')}</table></div>`:'<p class="mu">Nothing recorded yet.</p>')}
+function info(e){const [pm,sm,eq,lv,st,mi,ea,ha,kn]=e.d;return `<p><b>Muscles:</b> ${pm}. <b>Secondary:</b> ${sm}.<br><b>Equipment:</b> ${eq}. <b>Level:</b> ${lv}.</p><ol>${st.split('. ').map(s=>`<li>${s.replace(/\.$/,'')}</li>`).join('')}</ol><p><b>Common mistake:</b> ${mi}<br><b>Easier:</b> ${ea}<br><b>Harder:</b> ${ha}<br><b>Knee:</b> ${kn}</p><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.n+' proper form')}">Find video demonstrations</a>`}
+const plan=d=>P[d][1]?P[d][1].split(';').map(x=>x.split(':')):[];
+const today=()=>DAYS[(new Date().getDay()+6)%7];
+const secs=()=>{const a=S.active;return a?Math.floor((a.acc+(a.t0?Date.now()-a.t0:0))/1000):0},mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const pct=()=>{const a=S.active.ex.flatMap(e=>e.sets);return Math.round(a.filter(s=>s.done).length/a.length*100)};
+let restEnd=0;
+const V={
+Dashboard(){const w=weight(),s=+S.profile.start,wk=new Set(S.log.filter(l=>monday(l.date)==monday(iso())).map(l=>l.date)).size,i=DAYS.indexOf(today()),next=[1,2,3,4,5,6,7].map(n=>DAYS[(i+n)%7]).find(d=>P[d][1]);
+return card('Road to 75 kg',bar(`<span class="big">${w} kg</span>`,(s-w)/(s-75)*100,`start ${s}, then 80, then 75. Range 73–77.`))+`<div class="grid stats">${stat('BMI',(w/(S.profile.height/100)**2).toFixed(1))}${stat('Height',S.profile.height+' cm')}${stat('Weight lost',(s-w).toFixed(1)+' kg')}${stat(w>80?'To 80 kg':'To 75 kg',Math.max(0,w-(w>80?80:75)).toFixed(1)+' kg')}${stat('Workouts done',S.log.length)}${stat('This week',Math.min(100,wk*20)+'%')}</div>`+card('Today: '+P[today()][0],`<p class="mu">Phase: ${S.profile.phase}<br>Next: ${next}, ${P[next][0]}</p>${P[today()][1]?`<button data-a="start" data-v="${today()}">Start workout</button>`:'<p>Rest and recover.</p>'}`)+`<div class="grid">${chart('Weight (kg)',[[ '2027-01-01',s],...series('weight')])}${chart('Waist (cm)',series('waist'))}${chart('Workouts per week',group(monday,()=>1),1)}${chart('Training volume (kg × reps)',S.log.map(l=>[l.date,l.volume]),1)}${chart('Workouts per month',group(d=>d.slice(0,7),()=>1),1)}</div>`},
+'My Profile'(){return card('',`<form data-k="profile"><div class="f">${Object.keys(DEF.profile).filter(k=>k!='phase').map(k=>`<label><small>${k=='start'?'Starting weight kg':k=='height'?'Height cm':label(k)}</small><input name="${k}" required value="${esc(S.profile[k])}" ${typeof DEF.profile[k]=='number'?'type="number" min="1" max="250" step="0.1"':''}></label>`).join('')}</div><button>Save profile</button></form>`)},
+'Training Programme'(){return card('Bonus sessions','<p class="mu">Optional, for busy or lighter days.</p>'+Object.keys(P).slice(7).map(d=>`<details><summary>${d}: ${P[d][0]}</summary>${plan(d).map(([n,s,r])=>`<div>${n} <small>${s} × ${r}</small></div>`).join('')}<button data-a="start" data-v="${d}">Start session</button></details>`).join(''))+card('Priorities','Compound, multifunctional strength with coordination, core, balance, cardio and mobility. Dumbbells and bodyweight only. No sprinting or jumping early on.')+Object.entries(PH).map(([n,t])=>card(n,`<p>${t}</p>${S.profile.phase==n?'<b>Current phase</b>':`<button class="g" data-a="phase" data-v="${n}">I am ready for this phase</button>`}`)).join('')+'<p class="mu">Move up only when technique is solid, training is consistent and knee symptoms have settled, whatever the month.</p>'},
+'Exercise Library'(){const c=['All','Squat','Hinge','Push','Pull','Carry','Core','Unilateral','Bodyweight','Cardio','Mobility','Knee','Athletic'];return c.map(n=>`<button class="${filter==n?'':'g'}" data-a="filter" data-v="${n}">${n}</button>`).join('')+EX.filter(e=>filter=='All'||e.cat.includes(filter)).map(e=>`<details class="c"><summary>${e.n}</summary>${info(e)}</details>`).join('')},
+'Weekly Schedule'(){return DAYS.map(d=>card(d+': '+P[d][0],plan(d).map(([n,s,r])=>`<div>${n} <small>${s} × ${r}</small></div>`).join('')+(P[d][1]?`<button data-a="start" data-v="${d}">Start workout</button>`:''))).join('')},
+'Workout Tracker'(){const a=S.active;const hist=card('History',S.log.length?S.log.map((l,i)=>`<details><summary>${l.date} ${l.title} (${l.pct}%, ${mmss(l.secs)})</summary>${l.ex.map(e=>`<p>${e.n}: ${e.sets.filter(s=>s.done).map(s=>`${esc(s.kg||0)} kg × ${esc(s.reps||'–')}`).join(', ')||'skipped'}<br><small>${e.rest?'Rest '+esc(e.rest)+' s. ':''}${esc(e.note)}</small></p>`).join('')}<button class="g" data-a="reopen" data-v="${i}">Edit</button><button class="g" data-a="del" data-v="log:${i}">Delete</button></details>`).reverse().join(''):'<p class="mu">No finished workouts yet.</p>');
+if(!a)return card('Choose a session',Object.keys(P).filter(d=>P[d][1]).map(d=>`<button data-a="start" data-v="${d}">${d}</button>`).join(''))+hist;
+return card(a.title,`<div class="big" id="clock">${mmss(secs())}</div><div id="rest"></div>${bar('Completion',pct(),pct()+'%')}<button data-a="pause">${a.t0?'Pause workout':'Resume workout'}</button><button class="g" data-a="rest" data-v="60">Rest 60 s</button><button class="g" data-a="rest" data-v="90">Rest 90 s</button><button data-a="finish">Finish workout</button><button class="g" data-a="del" data-v="active:0">Discard</button>`)+a.ex.map((e,i)=>card(e.n,`<small>${e.target}</small><details><summary>Technique and muscles</summary>${info(EX.find(x=>x.n==e.n))}</details>${e.sets.map((s,j)=>`<div class="set"><small>${j+1}</small>${['kg','reps'].map(k=>`<input type="number" min="0" inputmode="decimal" placeholder="${k=='kg'?'kg':'reps / sec / min'}" aria-label="${k}" data-s="${i}.${j}.${k}" value="${esc(s[k])}">`).join('')}<input type="checkbox" aria-label="Set done" data-s="${i}.${j}.done" ${s.done?'checked':''}></div>`).join('')}<div class="f"><input type="number" min="0" placeholder="Rest taken (s)" data-s="${i}.rest" value="${esc(e.rest)}"><input placeholder="Notes" data-s="${i}.note" value="${esc(e.note)}"></div><button class="g" data-a="rmex" data-v="${i}">Remove exercise</button>`)).join('')+card('Add an exercise',`<select id="addname" aria-label="Exercise">${EX.filter(x=>x.d[3]!='Later phase'||S.profile.phase!='Foundation').map(x=>`<option>${x.n}</option>`).join('')}</select><button data-a="addex">Add to this workout</button>`)+hist},
+'Progress Tracker'(){const p=series('weight'),w=weight(),s=+S.profile.start,days=p.length?(new Date(p.at(-1)[0])-new Date('2027-01-01'))/864e5:0;return `<div class="grid stats">${stat('BMI',(w/(S.profile.height/100)**2).toFixed(1))}${stat('Lost',(s-w).toFixed(1)+' kg')}${stat('Of start weight',((s-w)/s*100).toFixed(1)+'%')}${stat('Weekly change',days>=7?((w-s)/days*7).toFixed(2)+' kg':'–')}${stat('To 75 kg',Math.max(0,w-75).toFixed(1)+' kg')}</div><div class="grid">${chart('Weight (kg)',p)}${chart('Waist (cm)',series('waist'))}${chart('Body fat (%)',series('bodyfat'))}${chart('Latest weight each month',Object.entries(Object.fromEntries(p.map(([d,v])=>[d.slice(0,7),v]))))}</div>`},
+'What I Ate'(){const list=S.food.map((x,i)=>[x,i]).filter(a=>a[0].date==day),tot=list.reduce((t,a)=>t+ +a[0].calories,0),goal=S.targets.calories;
+const num=(n,l)=>`<label><small>${l}</small><input name="${n}" type="number" min="0" step="0.1" ${n=='k'?'required':''}></label>`;
+return card('Add food or drink',`<form id="eat" data-k="eat"><div class="f"><label><small>Date</small><input type="date" id="day" value="${day}"></label><label><small>Meal</small><select name="meal">${['Breakfast','Lunch','Dinner','Snacks'].map(m=>`<option>${m}</option>`).join('')}</select></label></div><label><small>What did you eat or drink?</small><input name="food" required autocomplete="off" autocorrect="off" enterkeyhint="done" style="scroll-margin-top:90px" placeholder="e.g. Nasi lemak"></label><div id="sug"></div><small id="srv"></small><div class="f"><label><small>Portions</small><input name="q" type="number" value="1" min="0.25" step="0.25" required></label>${num('k','kcal per portion')}${num('p','Protein g')}${num('c','Carbs g')}${num('f','Fat g')}</div><p>Expected: <span class="big" id="exp">–</span></p><button>Add to diary</button>${window.claude?'<button type="button" class="g" data-a="estimate">Estimate with Claude</button>':''}</form>`)
++card('Eaten this day',bar('Calories',tot/goal*100,`${Math.round(tot)} / ${goal} kcal`)+(list.map(([x,i])=>`<p><small>${esc(x.meal)}</small><br>${esc(x.name)}: <b>${esc(x.calories)} kcal</b> <button class="g" data-a="del" data-v="food:${i}">Delete</button></p>`).join('')||'<p class="mu">Nothing logged yet.</p>'))
++card('Food and drink list',`<input id="q" placeholder="Search the list" aria-label="Search the list">${[...new Set(allFoods().map(x=>x.cat))].map(c=>`<details><summary>${c}</summary>${allFoods().map(x=>x.cat==c?`<button class="g pick" data-a="pick" data-v="${esc(x.n)}">${esc(x.n)}, ${esc(x.s)}: ${x.k} kcal${x.m?' ✓':''}</button>`:'').join('')}</details>`).join('')}<small>✓ calories from the Health Ministry (MOH) calorie bank. Others, and all protein, carbs and fat, are estimates. Stall portions vary.</small>`)},
+'Nutrition & Calories'(){const t=S.targets,list=S.food.filter(f=>f.date==day),sum=k=>Math.round(list.reduce((a,f)=>a+ +f[k],0)),w=S.water[day]||0;
+return card('Daily summary',`<input type="date" id="day" value="${day}" aria-label="Day">${['calories','protein','carbs','fat'].map(k=>bar(label(k),sum(k)/t[k]*100,`${sum(k)} / ${t[k]}`)).join('')}${bar('Water',w/t.water*100,`${w} / ${t.water} ml`)}<button data-a="water" data-v="250">Add 250 ml</button><button class="g" data-a="water" data-v="-250">Remove 250 ml</button><p class="mu">${list.map(f=>esc(f.meal+': '+f.name)).join(', ')||'No food logged for this day.'}</p><small>Estimated BMR ${t.bmr}, TDEE ${t.tdee} kcal, fibre ${t.fibre}. Edit in Settings.</small>`)+'<p><a href="#What-I-Ate">Add food or drink</a></p>'+crud('food')},
+'Body Measurements'(){return '<p class="mu">Leave anything you did not measure blank.</p>'+crud('body')},
+'Athletic Performance'(){return `<div class="grid">${['pushups','plank','walk'].map(k=>chart(label(k),sorted('tests').filter(r=>r[k]!=='').map(r=>[r.date,+r[k]]))).join('')}</div>`+crud('tests')},
+'Knee Monitoring'(){const l=sorted('knee').at(-1),hi=l&&Math.max(...['score','during','after','morning'].map(k=>+l[k]));return (hi>2?card('Latest entry: ease off',hi>4?'Stop provoking exercise and arrange an assessment if it persists.':'Reduce range, repetitions or intensity.'):'')+card('Guidance','<ul><li>0–2/10: usually acceptable if stable.</li><li>3–4/10: reduce range, reps or intensity.</li><li>Sharp or rising pain: stop that exercise.</li><li>Limping or worsening: stop and get assessed.</li><li>Swelling, locking or giving way: arrange medical assessment.</li></ul><small>This tracks symptoms and does not diagnose. Hold off running, jumping and football while symptoms are unresolved.</small>')+chart('Pain score',sorted('knee').map(r=>[r.date,+r.score]))+crud('knee')},
+'2027 Goals'(){const best=k=>Math.max(0,...S.tests.map(t=>+t[k]));return S.goals.map((g,i)=>{const auto=/kg/.test(g.name)?weight():/push/.test(g.name)?best('pushups'):/Plank/.test(g.name)?best('plank'):/walk/.test(g.name)?best('walk'):0,c=g.current===''?auto:+g.current,p=g.target==g.start?0:(c-g.start)/(g.target-g.start)*100;return card('',bar(esc(g.name),p,`${c} → ${esc(g.target)}`)+`<details><summary>Edit goal</summary><form data-k="goal" data-i="${i}"><div class="f">${['name','start','current','target'].map(k=>`<label><small>${label(k)}${k=='current'?' (blank = auto)':''}</small><input name="${k}" value="${esc(g[k])}" ${k=='name'?'required':'type="number" step="0.1"'}></label>`).join('')}</div><button>Save goal</button></form></details>`)}).join('')+'<button data-a="goal">Add goal</button>'},
+Settings(){return card('Nutrition targets',`<form data-k="targets"><div class="f">${Object.keys(DEF.targets).map(k=>`<label><small>${label(k)}</small><input name="${k}" required value="${esc(S.targets[k])}" ${typeof DEF.targets[k]=='number'?'type="number" min="1"':''}></label>`).join('')}</div><button>Save targets</button></form>`)+card('Backup and export',`<p class="mu">Data stays in this browser only and does not sync between devices. Back up often.</p><button data-a="json">Back up (JSON)</button><button data-a="csv">Export progress (CSV)</button><p><label>Restore a backup (replaces current data)<input type="file" id="file" accept=".json"></label></p><textarea id="out" rows="4" hidden aria-label="Export text"></textarea>`)}};
+let cat='';const FOODS=[];`#Nasi
+Nasi putih|1 cup|205|4|45|0
+*Nasi minyak|1 senduk|134|2|22|4
+*Nasi lemak biasa|1 plate|389|11|50|15
+*Nasi lemak + ayam goreng|1 set|729|35|70|34
+*Nasi lemak + rendang|1 plate|554|25|60|24
+*Nasi lemak + sambal sotong|1 plate|434|18|55|16
+Nasi goreng|1 plate|640|18|80|27
+Nasi goreng kampung|1 plate|620|20|78|25
+Nasi goreng USA|1 plate|750|28|85|33
+Nasi ayam|1 plate|600|28|70|22
+Nasi kandar ayam|1 plate|850|35|95|35
+Nasi campur (1 lauk, 1 sayur)|1 plate|650|28|75|25
+Nasi briyani ayam|1 plate|700|30|85|26
+Nasi tomato + ayam|1 plate|650|28|80|23
+Nasi kerabu|1 plate|500|22|70|14
+Nasi dagang|1 plate|600|25|75|22
+*Bubur ayam|1 bowl|177|10|26|3
+*Lemang|1 slice|100|2|14|4
+Ketupat / nasi impit|5 pieces|200|4|44|0
+#Mee, bihun & kuey teow
+*Mee goreng|1 plate|280|9|38|10
+*Mee goreng mamak|1 plate|282|10|36|11
+*Maggi goreng|1 plate|383|10|48|17
+*Mee rebus|1 bowl|600|20|85|20
+*Mee kari|1 bowl|530|20|58|24
+*Mee sup|1 bowl|385|18|52|11
+*Mee bandung|1 bowl|490|20|65|17
+*Bihun goreng|1 plate|295|7|45|10
+*Bihun sup|1 bowl|290|14|48|5
+*Bihun soto|1 bowl|240|12|38|4
+*Kuey teow goreng|1 plate|320|9|45|12
+Char kuey teow|1 plate|740|22|76|38
+Hokkien mee|1 plate|550|22|60|24
+*Laksa Sarawak|1 bowl|617|25|65|28
+*Laksa Johor|1 bowl|235|12|32|7
+*Laksa lemak|1 bowl|765|25|75|40
+Laksa Penang (asam)|1 bowl|430|20|65|9
+#Roti & breakfast
+*Roti canai|1 piece|300|7|40|12
+Roti telur|1 piece|380|13|40|18
+Roti planta|1 piece|420|7|42|25
+Murtabak ayam|1 piece|600|28|55|30
+*Thosai|1 piece|150|4|27|3
+Thosai masala|1 serving|350|8|55|11
+*Idli|1 piece|100|3|20|1
+*Capati|1 piece|300|9|50|7
+Roti bakar kaya butter|2 slices|340|7|44|15
+Roti putih|2 slices|150|5|28|2
+*Bun kaya|1 piece|190|4|30|6
+*Peanut butter|1 tbsp|100|4|3|8
+Oats|40 g|150|5|27|3
+*Lontong sayur lodeh|1 bowl|260|8|32|11
+#Ayam & daging
+*Ayam bakar|1 piece|150|24|1|6
+*Ayam goreng (dada)|1 piece|305|35|8|15
+Ayam goreng (paha)|1 piece|250|20|8|15
+*Ayam masak merah|1 serving|255|20|9|15
+*Ayam masak kicap|1 serving|215|20|10|10
+*Ayam rendang|1 serving|250|22|8|15
+*Kari ayam|1 piece|195|20|5|11
+*Ayam percik|1 large piece|440|45|10|24
+Ayam penyet (no rice)|1 serving|400|30|12|26
+Daging rendang|2 pieces|250|22|6|16
+*Daging masak kicap|1 piece|90|9|4|4
+*Kari daging|2 pieces|130|14|3|7
+Satay ayam, no sauce|10 sticks|360|35|15|17
+Kuah kacang|1/2 cup|130|5|10|8
+Sup ayam|1 bowl|180|20|5|9
+Sup tulang|1 bowl|300|22|8|20
+Chicken chop|1 plate|700|40|55|35
+#Ikan & seafood
+*Ikan bakar|1 fish|152|26|1|5
+*Ikan kembung goreng|1 piece|110|12|0|7
+*Ikan keli berlada|1 fish|150|14|4|9
+*Asam pedas ikan|1 fish|130|18|4|5
+*Sambal ikan bilis|1 serving|125|8|8|7
+*Ikan masin|1 piece|65|10|0|2
+Sambal udang|1 serving|180|16|8|9
+Sambal sotong|1 serving|190|17|9|9
+Tom yam seafood|1 bowl|200|20|10|9
+#Egg, soy & vegetables
+Telur rebus|1|78|6|1|5
+Telur mata|1|110|6|1|9
+Telur dadar|1|150|9|2|12
+*Kari telur|1|86|6|3|6
+Tempeh goreng|100 g|260|19|10|17
+Tauhu goreng|2 pieces|180|12|6|12
+Sambal belacan|1 tbsp|30|1|3|2
+*Kangkung goreng|1 scoop|41|2|3|3
+*Kailan sos tiram|1 scoop|50|2|4|3
+Sayur lodeh|1 bowl|180|5|14|12
+Vegetables, stir-fried|1 cup|80|3|7|5
+*Ulam / kerabu ulam|1 cup|22|1|4|0
+Yong tau foo soup|6 pieces|250|18|18|11
+#Lauk-pauk: ayam, daging & ikan
+*Ayam masak lemak cili api|1 piece|110|14|2|6
+*Gulai ayam|1 bowl|245|20|7|15
+*Ayam masak kunyit|1 scoop|104|11|2|6
+*Ayam masak sambal|1 piece|160|18|5|8
+*Ayam masak hitam|1 piece|172|18|7|8
+*Ayam masak kurma|1 piece|180|19|6|9
+*Ayam masak halia|1 scoop|80|10|2|4
+*Ayam paprik|1 scoop|80|9|4|3
+*Daging goreng kunyit|1 serving|255|22|5|16
+*Daging lada hitam|3 pieces|207|20|6|11
+*Daging asam pedas|1 ladle|132|15|4|6
+*Daging masak hitam|1 ladle|157|14|7|8
+*Daging dendeng|1 scoop|151|14|8|7
+*Daging salai masak lemak|1 scoop|151|13|3|10
+*Daging kerutup|1 serving|295|24|8|19
+Paru goreng berlada|1 serving|200|20|6|11
+*Gulai ikan|1 bowl|255|22|7|16
+*Ikan patin masak tempoyak|1 fish portion|170|16|5|10
+*Ikan keli salai masak lemak|1 fish|190|17|4|12
+*Ikan pari asam pedas|1 piece|120|17|4|4
+*Ikan masak merah|1 serving|370|24|12|25
+*Ikan masam manis|1 fish|135|15|10|4
+*Ikan tenggiri goreng|1 fish|170|20|1|10
+*Kari kepala ikan|1 bowl|197|20|7|10
+Sotong goreng tepung|1 serving|280|16|22|14
+Udang goreng kunyit|1 serving|180|18|3|10
+*Kupang masak sambal|2 pieces|182|14|8|10
+Sambal telur|1 egg|140|7|5|10
+#Lauk-pauk: sayur, sambal & ulam
+Pajeri nanas|1 scoop|110|1|17|5
+Pajeri terung|1 scoop|120|2|10|8
+Sambal terung|1 scoop|110|2|8|8
+Sambal petai udang|1 scoop|170|12|10|9
+Sambal tempe ikan bilis|1 scoop|190|12|12|11
+Sambal goreng jawa|1 scoop|180|9|12|11
+Pucuk ubi masak lemak|1 scoop|110|4|6|8
+Gulai nangka|1 scoop|120|3|10|8
+Rebung masak lemak|1 scoop|100|3|6|7
+Sayur asam|1 bowl|80|3|12|2
+*Dalca sayur|1 scoop|70|3|9|3
+*Labu masak lemak|1 scoop|80|2|8|5
+*Kubis masak lemak|1 scoop|63|2|5|4
+*Cekur manis masak lemak|1 ladle|106|4|6|7
+*Nenas masak lemak ikan masin|1 scoop|76|3|7|4
+*Kacang panjang goreng|1 scoop|40|2|4|2
+*Kacang botol goreng|1 ladle|62|3|4|4
+*Kerabu mangga|1 tbsp|59|2|6|3
+*Kerabu pucuk paku|1 scoop|40|2|4|2
+*Acar sayur|1 tbsp|10|0|2|0
+*Bergedel kentang|1 piece|66|2|8|3
+Serunding daging|2 tbsp|100|7|7|5
+Tempoyak sambal|2 tbsp|50|1|8|2
+#Kuih & snacks
+*Karipap|1 piece|130|3|15|7
+*Cucur udang|1 piece|145|4|16|7
+*Cekodok pisang|1 piece|180|2|28|7
+Pisang goreng|1 piece|140|1|20|6
+*Keropok lekor|1 piece|43|2|6|1
+*Apam balik|1 piece|280|7|42|9
+*Seri muka|1 piece|190|3|32|6
+*Kuih lapis|1 piece|130|1|25|3
+*Kuih ketayap|1 piece|140|2|23|5
+*Kuih dadar|1 piece|205|3|30|8
+*Onde-onde (buah melaka)|1 piece|30|0|5|1
+*Donut|1 piece|270|4|31|15
+Popia basah|1 roll|180|5|28|5
+Rojak|1 plate|450|10|60|19
+Dim sum (siew mai)|4 pieces|120|8|8|6
+Kacang goreng|1 handful|170|7|5|14
+#Drinks
+*Air kosong|250 ml|0|0|0|0
+*Teh tarik|1 cup, 360 ml|229|6|36|7
+Teh O kosong|1 cup|2|0|0|0
+Teh O ais|1 glass|90|0|23|0
+Teh ais|1 glass|180|3|30|6
+*Kopi O, 1 tsp sugar|1 cup|37|0|9|0
+*Kopi susu|1 cup|100|2|17|3
+Milo panas|1 cup|120|4|20|3
+Milo ais|1 glass|220|6|36|6
+Sirap ais|1 glass|120|0|30|0
+Sirap bandung|1 glass|180|3|32|4
+Limau ais|1 glass|90|0|23|0
+*Air barli|1 glass|193|1|47|0
+*Soya cincau|1 glass|138|6|22|3
+*Air kelapa|1 cup|55|1|13|0
+*Air tebu|1 glass|184|0|45|0
+*Jus tembikai|1 cup|96|2|22|0
+*Jus oren, no sugar|1 glass|109|2|25|0
+*Cendol|1 glass|278|3|45|10
+*ABC (air batu campur)|1 bowl|417|6|80|8
+Isotonic drink|1 can|90|0|22|0
+Cola|1 can|140|0|35|0
+Susu full cream|250 ml|150|8|12|8
+#Fruit
+Pisang|1|100|1|27|0
+Apple|1|65|0|17|0
+*Mangga|1|105|1|27|0
+*Betik|1 slice|55|1|14|0
+Tembikai|1 slice|50|1|12|0
+Durian|3 seeds|200|2|36|7
+Rambutan|5|70|1|17|0
+*Kurma|5|155|1|41|0
+Yogurt, plain|1 cup|100|9|12|2
+#Fast food
+*McChicken|1|395|15|40|19
+*Big Mac|1|538|26|45|28
+*Filet-O-Fish|1|339|15|36|14
+*McD fries, medium|1|352|4|43|18
+*KFC Original breast|1 piece|342|34|12|18
+*Coke, medium (McD)|1 glass|153|0|38|0
+#McDonald's
+*McD Ayam Goreng, regular|100 g|223|18|9|13
+*McD Ayam Goreng, spicy|100 g|273|18|12|17
+*McD Spicy Chicken McDeluxe|1 burger|615|27|55|32
+*McD Chicken Burger|1 burger|285|13|33|11
+*McD Cheeseburger|1 burger|307|16|32|13
+*McD Double Cheeseburger|1 burger|455|27|34|24
+*McD Quarter Pounder cheese|1 burger|503|30|40|25
+*McD Sausage McMuffin with egg|1|339|18|28|17
+*McD Big Breakfast|1 set|522|25|40|29
+*McD Hash Browns|1 piece|145|1|15|9
+*McD Bubur Ayam, large|1 bowl|268|20|36|5
+*McD fries, small|1|224|3|28|11
+*McD fries, large|1|413|5|51|21
+*McD Sundae Cone|1 cone|156|4|24|5
+*McD Sundae chocolate|1 cup|354|7|58|10
+*McD McFlurry Oreo|1 cup|338|7|52|11
+*McD Shake chocolate|1 glass|393|9|67|10
+*Milo Ais McD, large|507 ml|380|10|64|9
+#KFC
+*KFC Hot & Spicy breast|1 piece|353|33|13|19
+*KFC thigh|1 piece|176|14|6|11
+*KFC Hot & Spicy wing|1 piece|204|12|8|14
+*KFC Zinger burger|1 burger|550|26|50|27
+*KFC Colonel burger|1 burger|300|16|32|12
+*KFC Twister|1|450|20|42|22
+*KFC Cheezy Wedges|1 serving|310|6|34|17
+*KFC Potato Wedges|1 serving|349|5|44|17
+*KFC Coleslaw|1 small|150|1|14|10
+*KFC Mashed Potato|1 small|60|1|11|1
+*KFC bun|1|100|3|18|2
+#Marrybrown
+*Marrybrown Chicken Burger|1 burger|326|14|36|14
+*Marrybrown Hotouch Burger|1 burger|453|20|45|22
+*Marrybrown Tower Burger|1 burger|589|28|50|31
+*Marrybrown Fish Burger|1 burger|371|15|40|17
+*Marrybrown Lucky Plate original|1 set|844|40|90|36
+*Marrybrown Lucky Plate Hotouch|1 set|964|42|100|44
+*Marrybrown Fish & Chips|1 set|737|28|75|36
+*Marrybrown fries, regular|1|223|3|28|11
+*Marrybrown Coleslaw, regular|1|103|1|10|7
+*Marrybrown Porridge|1 bowl|252|14|36|6
+#Texas Chicken
+Texas chicken breast|1 piece|370|33|16|19
+Texas chicken thigh|1 piece|300|18|12|20
+Texas chicken drumstick|1 piece|170|13|6|10
+Texas chicken wing|1 piece|200|11|8|14
+Texas Tenders|3 pieces|330|24|20|17
+Texas Mexicana burger|1 burger|450|22|45|20
+Texas chicken mayo burger|1 burger|400|17|40|19
+Texas Honey-Butter Biscuit|1|230|3|24|13
+Texas mashed potato with gravy|1 regular|130|2|18|5
+Texas Coleslaw|1 regular|170|1|15|12
+Texas fries|1 regular|320|4|40|16
+#Trendy food & drinks (2025-2026)
+Goreng pisang cheese|3 pieces|450|9|55|22
+Goreng pisang cheese coklat|3 pieces|550|10|70|26
+Ayam gepuk with rice|1 set|850|38|85|40
+Ayam gepuk pistachio with rice|1 set|950|40|88|48
+Nasi lemak pistachio|1 plate|750|22|75|40
+Shio pan (salt bread)|1|220|5|28|10
+Steak frites|1 plate|850|40|60|50
+Dubai chocolate|50 g|280|5|24|19
+Pistachio croissant|1|450|8|40|29
+Burnt cheesecake|1 slice|400|7|28|29
+Croffle|1|320|5|35|18
+Cheese tart|1|200|3|20|12
+Korean corn dog|1|350|10|38|17
+Tteokbokki|1 cup|380|8|75|5
+Mala xiang guo|1 bowl|700|35|40|45
+Burger Ramly special|1 burger|550|25|40|32
+Roti John|1 roll|600|25|60|29
+Lok lok|5 sticks|250|14|18|13
+Matcha latte, iced|1 cup|220|7|30|8
+Strawberry matcha latte|1 cup|260|7|40|8
+Pistachio latte|1 cup|300|9|32|15
+Spanish latte, iced|1 cup|250|8|32|10
+Americano, no sugar|1 cup|10|1|2|0
+Brown sugar boba milk|500 ml|450|8|78|12
+Bubble milk tea|500 ml|350|3|65|9
+Dirty soda|1 cup|250|1|48|6
+Curry coffee (Kopi Kari)|1 cup|300|6|35|15
+Coconut shake|1 cup|350|4|50|15
+Milo dinosaur|1 glass|350|10|58|9
+#Bottles & cans (check label)
+100PLUS Original|325 ml can|70|0|17|0
+100PLUS Original bottle|500 ml|110|0|27|0
+Coca-Cola Original|320 ml can|135|0|34|0
+Coca-Cola Zero|320 ml can|0|0|0|0
+Pepsi|320 ml can|130|0|32|0
+Sprite|320 ml can|90|0|22|0
+F&N Orange|325 ml can|130|0|32|0
+F&N Sarsi|325 ml can|120|0|30|0
+A&W Root Beer|320 ml can|140|0|35|0
+Kickapoo|320 ml can|150|0|37|0
+Ribena ready to drink|330 ml|150|0|37|0
+Yeo's Chrysanthemum Tea|250 ml pack|80|0|20|0
+Yeo's Soy Bean|250 ml pack|110|4|18|2
+Lipton Ice Lemon Tea|450 ml bottle|130|0|32|0
+Jasmine green tea, sweetened|500 ml bottle|100|0|25|0
+Green tea, unsweetened|500 ml bottle|0|0|0|0
+Nescafe can coffee|240 ml can|130|3|22|3
+Milo UHT|200 ml pack|130|4|22|3
+Dutch Lady chocolate milk|200 ml pack|140|6|20|4
+Farm Fresh fresh milk|200 ml|130|6|10|7
+Farm Fresh yogurt drink|200 ml|150|5|26|3
+Vitagen|125 ml|80|1|19|0
+Yakult|80 ml|50|1|11|0
+Mineral water|500 ml bottle|0|0|0|0
+Coconut water, bottled|330 ml|70|1|16|0
+Red Bull|250 ml can|110|1|27|0
+Monster Energy|355 ml can|160|0|40|0
+Pocari Sweat|500 ml bottle|125|0|31|0
+Revive isotonic|500 ml bottle|100|0|25|0
+Minute Maid Pulpy Orange|300 ml bottle|130|0|32|0`.split('\n').forEach(l=>{if(l[0]=='#')return cat=l.slice(1);const m=l[0]=='*',[n,s,k,p,c,f]=(m?l.slice(1):l).split('|');FOODS.push({n,s,k:+k,p:+p,c:+c,f:+f,m,cat})});
+const allFoods=()=>[...S.custom.map(x=>({...x,cat:'My foods'})),...FOODS];
+const findFood=v=>allFoods().find(x=>x.n.toLowerCase()==v.trim().toLowerCase());
+function fill(e){const el=$('#eat').elements,x=findFood(el.food.value);if(e=='food'){for(const k of ['k','p','c','f'])el[k].value=x?x[k]:'';$('#srv').textContent=x?'1 portion = '+x.s+(x.m?' (MOH calories)':' (estimate)'):'Not in the list: enter the calories yourself.'}
+$('#exp').textContent=el.k.value===''?'–':Math.round(el.k.value*el.q.value)+' kcal'}
+async function estimate(b){const el=$('#eat').elements,n=el.food.value.trim();if(!n)return toast('Type a food or drink first');b.disabled=true;b.textContent='Estimating…';
+try{const ai=await window.claude?.use('sample');if(!ai)throw 0;const r=await ai.json('Estimate one typical Malaysian serving of this food or drink: '+JSON.stringify(n)+'. Reply with only JSON: {"serving":string,"calories":number,"protein":number,"carbs":number,"fat":number}');
+if(!Number.isFinite(+r.calories))throw 0;el.k.value=+r.calories;el.p.value=+r.protein||0;el.c.value=+r.carbs||0;el.f.value=+r.fat||0;$('#srv').textContent='Claude estimate for '+r.serving;fill()}catch(e){toast('No estimate available. Enter the calories yourself.')}b.disabled=false;b.textContent='Estimate with Claude'}
+let page='Dashboard';
+function render(){$('#nav').innerHTML=Object.keys(V).map(n=>`<a href="#${n.replace(/\W+/g,'-')}" class="${n==page?'on':''}">${n}</a>`).join('');$('#app').innerHTML=`<h2>${page}</h2>`+V[page]()}
+function route(){page=Object.keys(V).find(n=>'#'+n.replace(/\W+/g,'-')==location.hash)||'Dashboard';edit=null;render();scrollTo(0,0)}
+const go=n=>{location.hash=n.replace(/\W+/g,'-')};
+function give(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:name.endsWith('json')?'application/json':'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Download started')}
+let armed='';
+document.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+if(a=='del'){if(armed!=v){armed=v;b.textContent='Tap again to confirm';return}const[k,i]=v.split(':');if(k=='active')S.active=null;else S[k].splice(+i,1);armed='';edit=null;save('Deleted')}
+if(a=='start'){if(S.active)toast('Finish or discard the open workout first');else{S.active={title:v+': '+P[v][0],date:iso(),acc:0,t0:Date.now(),ex:plan(v).map(([n,c,r])=>({n,target:c+' × '+r,rest:'',note:'',sets:Array.from({length:+c},()=>({kg:'',reps:'',done:false}))}))};save('Workout started')}go('Workout Tracker')}
+if(a=='pause'){const x=S.active;if(x.t0){x.acc+=Date.now()-x.t0;x.t0=0}else x.t0=Date.now();save()}
+if(a=='rest'){restEnd=Date.now()+v*1000;return}
+if(a=='finish'){const x=S.active;const p=pct();if(!p)return toast('Mark at least one set done first');S.log.push({title:x.title,date:x.date,secs:secs(),pct:p,ex:x.ex,volume:x.ex.filter(q=>!/ (s|min)\b/.test(q.target)).flatMap(q=>q.sets).reduce((t,s)=>t+(s.done?s.kg*s.reps:0),0)});S.active=null;restEnd=0;save('Workout saved')}
+if(a=='addex'){S.active.ex.push({n:$('#addname').value,target:'3 sets',rest:'',note:'',sets:Array.from({length:3},()=>({kg:'',reps:'',done:false}))});save('Exercise added')}
+if(a=='rmex'){if(S.active.ex.length<2)return toast('Keep at least one exercise');S.active.ex.splice(+v,1);save('Exercise removed')}
+if(a=='reopen'){if(S.active)return toast('Finish the open workout first');const l=S.log.splice(+v,1)[0];S.active={title:l.title,date:l.date,acc:l.secs*1000,t0:0,ex:l.ex};save();scrollTo(0,0)}
+if(a=='edit'){const[k,i]=v.split(':');edit={k,i:+i};render();$(`form[data-k=${k}]`).scrollIntoView();return}
+if(a=='filter')filter=v;
+if(a=='phase'){S.profile.phase=v;save('Phase updated')}
+if(a=='water'){S.water[day]=Math.max(0,(S.water[day]||0)+ +v);save()}
+if(a=='estimate')return estimate(b);
+if(a=='pick'){const el=$('#eat').elements;el.food.value=v;fill('food');$('#sug').innerHTML='';document.activeElement.blur();$('#eat').scrollIntoView();return}
+if(a=='goal'){S.goals.push(G('New goal',0,100,0));save('Goal added')}
+if(a=='json')return give('athletic-2027-backup.json',JSON.stringify(S));
+if(a=='csv')return give('progress.csv',[F.body.join(),...sorted('body').map(r=>F.body.map(k=>r[k]).join())].join('\n'));
+render()};
+document.onsubmit=e=>{e.preventDefault();const f=e.target,k=f.dataset.k,o=Object.fromEntries(new FormData(f));
+if(k=='eat'){const n=o.food.trim(),q=+o.q,x=findFood(n);if(!x||x.k!=+o.k){S.custom=S.custom.filter(c=>c.n.toLowerCase()!=n.toLowerCase());S.custom.push({n,s:x?x.s:'1 portion',k:+o.k,p:+o.p,c:+o.c,f:+o.f})}
+const r=v=>Math.round(v*q*10)/10;S.food.push({date:day,meal:o.meal,name:q==1?n:n+' × '+q,calories:Math.round(o.k*q),protein:r(o.p),carbs:r(o.c),fat:r(o.f)});save('Added to diary');return render()}
+if(k=='profile'||k=='targets')Object.assign(S[k],o);else if(k=='goal')S.goals[f.dataset.i]=o;else{if(k=='body'&&!F.body.slice(1).some(x=>o[x]))return toast('Enter at least one measurement');if(edit?.k==k)S[k][edit.i]=o;else S[k].push(o);edit=null}save('Saved');render()};
+document.oninput=e=>{const t=e.target;if(t.form?.id=='eat'&&t.id!='day')fill(t.name);if(t.name=='food'){const w=t.value.trim().toLowerCase();$('#sug').innerHTML=w?allFoods().filter(x=>x.n.toLowerCase().includes(w)).sort((a,b)=>b.n.toLowerCase().startsWith(w)-a.n.toLowerCase().startsWith(w)).slice(0,6).map(x=>`<button type="button" class="g" style="display:block;width:100%;text-align:left" data-a="pick" data-v="${esc(x.n)}">${esc(x.n)}: ${x.k} kcal</button>`).join(''):''}if(t.id=='q'){const q=t.value.toLowerCase();document.querySelectorAll('.pick').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(q));t.parentNode.querySelectorAll('details').forEach(d=>d.open=!!q&&!!d.querySelector('.pick:not([hidden])'))}};
+document.onkeydown=e=>{if(e.key=='Enter'&&e.target.name=='food'){e.preventDefault();e.target.blur()}};
+document.addEventListener('focusin',e=>{if(e.target.name=='food')setTimeout(()=>e.target.scrollIntoView({block:'start'}),300)});
+document.onchange=e=>{const t=e.target;
+if(t.id=='day'){day=t.value||iso();render()}
+if(t.id=='file'&&t.files[0])t.files[0].text().then(x=>{const d=JSON.parse(x);if(!Object.keys(DEF).filter(k=>k!='custom'&&Array.isArray(DEF[k])).every(k=>Array.isArray(d[k])))throw 0;S={...structuredClone(DEF),...d};save('Backup restored');render()}).catch(()=>toast('That file is not a valid backup'));
+if(t.dataset.s){const[i,j,k]=t.dataset.s.split('.'),x=S.active.ex[i];if(k){x.sets[j][k]=t.type=='checkbox'?t.checked:t.value}else x[j]=t.value;save();if(t.type=='checkbox')render()}};
+setInterval(()=>{const c=$('#clock');if(c&&S.active)c.textContent=mmss(secs());const r=$('#rest');if(restEnd){const left=Math.ceil((restEnd-Date.now())/1000);if(left<=0){restEnd=0;toast('Rest over. Next set.');navigator.vibrate?.(300)}if(r)r.textContent=left>0?'Rest: '+left+' s':''}},500);
+onhashchange=route;route();
+</script></body></html>
